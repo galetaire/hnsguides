@@ -837,6 +837,9 @@ td a:hover {
 .card-dit { --from: #57d3b8; --to: #c4f2e6; }
 .card-namebase { --from: #ffb21e; --to: #1f7bf2; }
 .card-shakeportal { --from: #13325c; --to: #45cfa9; }
+.card-nostr { --from: #efe3ff; --to: #b48af0; }
+.card-clau { --from: #f5a800; --to: #ffe07a; }
+.card-arrel { --from: #5f9a34; --to: #c2e39a; }
 
 /* The GitHub and Vercel marks are black: show them white on dark backgrounds */
 html[data-theme="dark"] img[src$="github-mark.svg"],
