@@ -840,6 +840,7 @@ td a:hover {
 .card-nostr { --from: #efe3ff; --to: #b48af0; }
 .card-clau { --from: #f5a800; --to: #ffe07a; }
 .card-arrel { --from: #5f9a34; --to: #c2e39a; }
+.card-ona { --from: #f08a3c; --to: #ffd8b5; }
 
 /* The GitHub and Vercel marks are black: show them white on dark backgrounds */
 html[data-theme="dark"] img[src$="github-mark.svg"],
