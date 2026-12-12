@@ -23,15 +23,195 @@
 
 <div class="intro">
   <img src="images/ona-mark.png" alt="Ona">
-  <p><b>Ona</b>: coming soon.</p>
+  <p> <a href="https://ona.galetaire" target="_blank" rel="noopener noreferrer"><strong>Ona</strong></a> is a mail client for <b>Handshake</b> that sends messages over <b>Nostr</b> relays. You write to <code>hi@galetaire</code>, and Ona looks up the name's <code>_nostr</code> record, finds the recipient's public key and inbox relays, and sends them an end-to-end encrypted Nostr message (NIP-17).</p>
 </div>
 
 <div class="guide">
-<h2>Ona guide</h2>
+  <h2>How to set up and use Ona mail</h2>
 
-<blockquote>
-  <p><b>Coming soon:</b> this guide is still in progress. Check back soon, or explore the other guides in the meantime.</p>
-</blockquote>
+  <blockquote>
+    <p><b>Note:</b> <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><strong>Ona mail</strong></a> is an experimental email client. It's open source to encourage community review and to make it easy to build forks around the same core idea. It's meant to be the first of many Handshake email clients, not the only one. Use it and experiment with it at your own risk.</p>
+  </blockquote>
+
+  <nav class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <ul>
+      <li><a href="#what-you-need">0. What you need</a></li>
+      <li><a href="#installing">1. Installing Ona</a></li>
+      <li><a href="#how-it-works">2. How Ona works: Handshake names and Nostr</a></li>
+      <li><a href="#nostr-keys">3. Setting up your Nostr keys</a></li>
+      <li><a href="#mail-records">4. Setting up your mail record</a>
+        <ul>
+          <li><a href="#record-on-chain">On chain, with Bob Wallet or Namebase wallet</a></li>
+          <li><a href="#record-nameserver">On a nameserver, such as Yeil DNS</a></li>
+          <li><a href="#record-registrar">At a registrar, such as Namebase or Headless Domains</a></li>
+        </ul>
+      </li>
+      <li><a href="#features">5. Feature notes</a></li>
+    </ul>
+  </nav>
+
+  <h3 id="what-you-need">0. What you need</h3>
+
+  <ul>
+    <li>A device running Windows 10 or 11, Android 10 or newer, or an Umbrel.</li>
+    <li>The last GitHub release for <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><strong>Ona</strong></a>: the <code>.exe</code> for Windows or the <code>.apk</code> for Android.</li>
+    <li>A Handshake name whose records you can edit, to receive mail at <code>you@yourname</code>.</li>
+    <li>A Nostr key pair. If you don't have one, Ona can create it for you.</li>
+  </ul>
+
+  <h3 id="installing">1. Installing Ona</h3>
+
+  <p>Linux, iOS and macOS versions are on the roadmap, but aren't available yet.</p>
+
+  <ul>
+    <li>🤖 <b>Android</b>: download the last <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>.apk</code></a> file from the releases page and open it on your phone. Android will warn you that the app comes from an unknown source: you can let it scan the app and then go through the warnings. A <a href="https://zapstore.dev/apps/io.github.galetaire.ona" target="_blank" rel="noopener noreferrer">Zapstore</a> listing is available.</li>
+    <li>🪟 <b>Windows</b>: download the installer (<a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>Ona-X.Y.Z-setup.exe</code></a>) or the program alone (<code>Ona-X.Y.Z-standalone.exe</code>). The app isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Before you run it, you can check the file against the <code>SHA256SUMS</code> published with each release, with <code>Get-FileHash .\Ona-X.Y.Z-setup.exe</code> in PowerShell. Once installed, Ona checks for updates itself and only trusts releases signed with its own key.</li>
+    <li>☂️ <b>Umbrel</b>: Ona is installed as a community app. Go to <i>App Store</i> → <i>Community App Stores</i> → <i>Manage</i>, paste <code>https://github.com/galetaire/ona</code> and install <i>Ona</i>. On Umbrel, Ona can also run your own inbox relay for enhanced privacy.</li>
+  </ul>
+
+  <h3 id="how-it-works">2. How Ona works: Handshake names and Nostr</h3>
+
+  <p>Ona splits the job between two protocols:</p>
+
+  <ul>
+    <li><b>Handshake</b> is your <b>identity</b>. Your address, <code>you@yourname</code>, has the same form as an email address. A TXT record on your name says which public key belongs to that address and which relays receive its mail. It plays the role an MX record plays in email, and nobody can forge it.</li>
+    <li><b>Nostr</b> carries and stores your <b>messages</b>. Each one is encrypted to the recipient's key (NIP-44), wrapped with a fresh one-time key (NIP-59) and sent to the inbox relays listed in their record. The recipient signs in to those relays (NIP-42) and fetches it.</li>
+  </ul>
+
+  <p>Sending a message to <code>hi@galetaire</code> takes three steps: Ona looks up <code>hi._nostr.galetaire</code> and accepts only DNSSEC-validated answers, sends the sealed message to the relays the record lists, and the recipient picks it up from there. The relays can see who a message is for, but not who sent it or what it says.</p>
+
+  <p>Nostr identities use a key pair:</p>
+
+  <ul>
+    <li>The <b>public key</b> (<code>npub…</code>, or 64 hex characters) is your address on Nostr. You can share it freely: it's the key your Handshake name points to.</li>
+    <li>The <b>secret key</b> (<code>nsec…</code>) opens your messages and signs as you. <strong>Never share it</strong>.</li>
+  </ul>
+
+  <p>Since the messages are standard NIP-17, Ona can also write to any Nostr user by npub, and Nostr apps that support NIP-17 can write to Ona users. To protect you from spam, mail from senders without a verified Handshake name waits in <i>Unverified</i>, and mail from people you've never written to waits in <i>Requests</i>.</p>
+
+  <h3 id="nostr-keys">3. Setting up your Nostr keys</h3>
+
+  <p>The first time you open Ona, it asks how you want to sign:</p>
+
+  <ul>
+    <li><b>Create your keys</b>: for someone new to Nostr. Ona makes the pair with <code>GeneratePrivateKey</code> from the <a href="https://github.com/nbd-wtf/go-nostr" target="_blank" rel="noopener noreferrer">go-nostr</a> library, using your system's secure random numbers. It shows you the npub and the nsec, and only starts once you've ticked that you've saved your secret key.</li>
+    <li><b>Your secret key</b>: if you already have a Nostr key pair, paste your <code>nsec</code>. It's the simplest option, and the least secure: the key is kept by Ona itself, encrypted on your device.</li>
+    <li><b>Amber</b> (Android only): any NIP-55 signer app on your phone.</li>
+    <li><b>Clau</b> (running on your Umbrel): paste or scan a <code>bunker://</code> link from <a href="clau.html">Clau</a>'s Nostr page. Your secret key stays in Clau, which opens and seals each message for Ona.</li>
+  </ul>
+
+  <p>Settings always shows your public key, as an npub and in hex, each with a Copy button. You'll need the <b>hex</b> form for the <code>pk=</code> field of your mail record in the next step.</p>
+
+  <p>Your identity (the Handshake name) and your messages (the Nostr key pair) are kept separate, so losing one doesn't mean losing the other. Whoever gets your nsec can read your messages and sign with your key, but can't make your name point to it. Whoever takes your name can point it to another key, but can't read your old mail, and Ona warns your contacts when a name's key changes. Protect both: your name to keep ownership of your identity, your secret key to keep your messages private. Back up your nsec: a new key can't read messages sent to the old one.</p>
+
+  <h3 id="mail-records">4. Setting up your mail record</h3>
+
+  <p>Each address gets one TXT record. Its fields, separated by <code>;</code>, are:</p>
+
+  <table>
+    <thead>
+      <tr><th>Field</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>v=nostr1</code></td><td>Always first. Records without it are ignored.</td></tr>
+      <tr><td><code>pk=</code></td><td>Your public key, in 64 lower-case hex characters (not the npub).</td></tr>
+      <tr><td><code>inbox=</code></td><td>One to three relay URLs where this address receives mail, separated by commas. Use at least two, so a message still arrives if one relay drops it.</td></tr>
+      <tr><td><code>name=</code></td><td>On-chain records only: the part of the address before the @.</td></tr>
+      <tr><td><code>pic=</code></td><td>Optional: a link to your picture, shown to the people you write to.</td></tr>
+    </tbody>
+  </table>
+
+  <p>You can hold your name with different levels of custody and still use the mail (Ona or new future clients). Use the one that fits you best:</p>
+
+  <ol>
+    <li><b>On chain</b>, with <a href="bobwallet.html">Bob Wallet</a> or <a href="https://namebase.io/wallet" target="_blank" rel="noopener noreferrer">Namebase's Wallet</a>: you keep full custody of your name.</li>
+    <li><b>At a registrar</b>, such as <a href="https://namebase.io" target="_blank" rel="noopener noreferrer">Namebase</a> or <a href="https://headlessdomains.com/" target="_blank" rel="noopener noreferrer">Headless Domains</a>: they hold your name and run its nameserver. Less custody, more convenience.</li>
+    <li><b>On a delegated nameserver</b>, such as <a href="https://dns.yeil.app" target="_blank" rel="noopener noreferrer">Yeil DNS</a>: you keep full ownership of your name, but a third party delivers its DNS records.</li>
+  </ol>
+
+  <h4 id="record-on-chain">On chain, with Bob Wallet or Namebase wallet</h4>
+
+  <p>A top-level name with no nameserver can carry the record on the Handshake chain itself, in the name's own TXT record. On-chain, you can't add records for subdomains under the name, so the <code>name=</code> field tells clients which address the record is for. For example, <code>name=hello</code> means the record is for <code>hello@yourname</code>.</p>
+
+  <p>By convention, the <code>@</code> format is recommended, as it looks like a familiar email address. However, you can also use the bare TLD as your address, so that messages are delivered straight to <code>yourname</code>. In that case, the TXT record is the same, just without the <code>name=</code> field.</p>
+
+  <table>
+    <thead>
+      <tr><th>Goal</th><th>Type</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Use @ format</td><td><code>TXT</code></td><td><code>v=nostr1;name=hello;pk=568dd25ca8ca6d96e31031413266b7c22cf7c9106308d2417102f3e1c5c24679;inbox=wss://nos.lol,wss://relay.snort.social</code></td></tr>
+      <tr><td>Use bare TLD</td><td><code>TXT</code></td><td><code>v=nostr1;pk=568dd25ca8ca6d96e31031413266b7c22cf7c9106308d2417102f3e1c5c24679;inbox=wss://nos.lol,wss://relay.snort.social</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>On-chain records are the most self-custodial option, but keep in mind that they're slow to change: an update can take up to about 6 hours to go live, so be patient.</p>
+
+  <h4 id="record-nameserver">On a nameserver, such as Yeil DNS</h4>
+
+  <p>Delegating your name to a nameserver lets you keep ownership of your TLD and update records much faster than you can on-chain. You can use an <code>@</code> address, such as <code>hello@yourname</code>, or the bare TLD, <code>yourname</code>. Both options work. Here are example TXT records for each setup:</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>TXT</td><td><code>hello._nostr</code></td><td><code>v=nostr1;pk=ceacb60eafc8aa56d928ce89623198fbc81be1ad0106658d013c1d79d09e5e99;inbox=wss://nos.lol,wss://relay.snort.social</code></td></tr>
+      <tr><td>TXT</td><td><code>_nostr</code></td><td><code>v=nostr1;pk=ceacb60eafc8aa56d928ce89623198fbc81be1ad0106658d013c1d79d09e5e99;inbox=wss://nos.lol,wss://relay.snort.social</code></td></tr>
+    </tbody>
+  </table>
+
+  <h4 id="record-registrar">At a registrar, such as Namebase or Headless Domains</h4>
+
+  <p>Most likely, you own an SLD such as <code>yourname.hns</code>. You can use an <code>@</code> address, such as <code>hello@yourname.hns</code>, or the bare SLD, <code>yourname.hns</code>. Both options work. In this example, we'll also add a picture with the <code>pic=</code> field:</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>TXT</td><td><code>hello._nostr.yourname.hns</code></td><td><code>v=nostr1;pk=ceacb60eafc8aa56d928ce89623198fbc81be1ad0106658d013c1d79d09e5e99;inbox=wss://nos.lol,wss://relay.snort.social;pic=https://blossom.primal.net/ab4f5576c37ecce3f6dc7cceb3331d3b87873cadb461696ec529c5bc8bb676e6.webp</code></td></tr>
+      <tr><td>TXT</td><td><code>_nostr.yourname.hns</code></td><td><code>v=nostr1;pk=ceacb60eafc8aa56d928ce89623198fbc81be1ad0106658d013c1d79d09e5e99;inbox=wss://nos.lol,wss://relay.snort.social;pic=https://blossom.primal.net/ab4f5576c37ecce3f6dc7cceb3331d3b87873cadb461696ec529c5bc8bb676e6.webp</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Once the record is published, it should start working within minutes on a nameserver or registrar, and within about 6 hours on chain. To check, open Ona's <strong>Settings</strong>: it shows your name, whether it's working, and a <b>Health check</b> that tests the whole path a message takes to reach you.</p></div>
+
+  <div class="window">
+    <div class="window-bar">🌊 Setting up Ona Mail TXT records</div>
+    <div class="collage">
+      <a class="collage-item wide" href="images/ona1.png"><img src="images/ona1.png" alt="Wallet showing a TXT record for Ona added on-chain" loading="lazy"><span class="collage-caption"><b>1</b> TXT record added on-chain</span></a>
+      <a class="collage-item" href="images/ona2.png"><img src="images/ona2.png" alt="Yeil DNS dashboard showing a TXT record for Ona" loading="lazy"><span class="collage-caption"><b>2</b> TXT record added on Yeil DNS, a delegated nameserver</span></a>
+      <a class="collage-item" href="images/ona3.png"><img src="images/ona3.png" alt="Namebase DNS settings showing a TXT record for Ona" loading="lazy"><span class="collage-caption"><b>3</b> TXT record added on Namebase</span></a>
+      <a class="collage-item" href="images/ona4.png"><img src="images/ona4.png" alt="Ona settings on Windows showing the name marked as working" loading="lazy"><span class="collage-caption"><b>4</b> Windows: checking that your name is marked as working</span></a>
+      <a class="collage-item wide" href="images/ona5.png"><img src="images/ona5.png" alt="Ona on Windows running a health check" loading="lazy"><span class="collage-caption"><b>5</b> Windows: running a <b>Health check</b> to confirm everything works</span></a>
+      <a class="collage-item tall" href="images/ona6.jpeg"><img src="images/ona6.jpeg" alt="Ona settings on Android with the name check and health check" loading="lazy"><span class="collage-caption"><b>6</b> Android: verifying your name and running a health check in the app's settings</span></a>
+    </div>
+  </div>
+
+  <h3 id="features">5. Feature notes</h3>
+
+  <p>Most features work like those in any conventional email client, but a few differences are worth explaining:</p>
+
+  <ul>
+    <li>
+      <p><b>Trash</b>: Conversations in <b>Trash</b> are deleted after 30 days, or straight away when you tap <b>Empty trash</b>. This removes them from your devices and from your private relay, if you have one, but not from anyone else's storage. As with email, the other person's copy stays in their mailbox and on their relays.</p>
+      <p>Ona is an email-style client. Because messages are encrypted, it's more private than traditional email, but full privacy isn't its goal in the way it is for messaging apps such as Signal.</p>
+
+      <p>A public relay can keep the encrypted copy for as long as it likes. Storage costs money, so many relays drop old events after a while. Some, such as <code>wss://relay.snort.social</code>, may delete them within days or weeks, while others, such as <code>wss://nos.lol</code>, keep them longer. Nothing guarantees either deletion. The copy is encrypted to your key, so only you can read it, and from the outside it shows neither the sender nor the subject. Still, encryption that's secure today may not stay secure forever, for example once quantum computers become capable enough.</p>
+
+      <p>The same applies to attachments you send: they stay on the file server. Deleting a message removes your downloaded copy, not the file on the server. The file is encrypted, and the key exists only inside the message.</p>
+    </li>
+    <li>
+      <p><b>Requests</b>, <b>Unverified</b> and <b>People</b>: Every new sender ends up in either <b>Requests</b> or <b>Unverified</b>. If the sender has a verified Handshake address, their message goes straight to <b>Requests</b>, where you can accept or reject them. If the sender has no valid Handshake name, only an npub, they're treated as possible spam and go to <b>Unverified</b>. You can accept or block them at any time. This is your first line of defence against spam. Everyone you accept moves to <b>People</b>, your contact list, where you can give each address an alias, such as the person's real name or a nickname.</p>
+    </li>
+  </ul>
+
+  <p>Ona is built on other open-source software, and it's open source itself, so the community can review it, improve it and build forks around the same core idea. More ideas are in the pipeline, mainly Bitcoin Lightning payments as an anti-spam measure, where senders could be asked to pay a small amount to email you, along with other smaller features.</p>
+
+  <p>If you have questions, suggestions or anything else, you can send me a message with Ona at <strong>hi@galetaire</strong>, open an issue on <a href="https://github.com/galetaire/ona/issues" target="_blank" rel="noopener noreferrer"><b>GitHub</b></a>, or contact me on the <a href="https://discord.gg/DpgpU6d5Fz" target="_blank" rel="noopener noreferrer"><b>Handshake DNS</b></a> Discord server (<b>@Galetaire</b>).</p>
+
 </div>
 
 <nav class="more-guides" aria-label="More guides">
