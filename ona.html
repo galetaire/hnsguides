@@ -98,7 +98,7 @@
     <li><b>Create your keys</b>: for someone new to Nostr. Ona makes the pair with <code>GeneratePrivateKey</code> from the <a href="https://github.com/nbd-wtf/go-nostr" target="_blank" rel="noopener noreferrer">go-nostr</a> library, using your system's secure random numbers. It shows you the npub and the nsec, and only starts once you've ticked that you've saved your secret key.</li>
     <li><b>Your secret key</b>: if you already have a Nostr key pair, paste your <code>nsec</code>. It's the simplest option, and the least secure: the key is kept by Ona itself, encrypted on your device.</li>
     <li><b>Amber</b> (Android only): any NIP-55 signer app on your phone.</li>
-    <li><b>Clau</b> (running on your Umbrel): paste or scan a <code>bunker://</code> link from <a href="clau.html">Clau</a>'s Nostr page. Your secret key stays in Clau, which opens and seals each message for Ona.</li>
+    <li><b>Clau</b> (Umbrel only): paste or scan a <code>bunker://</code> link from <a href="clau.html">Clau</a>'s Nostr page. Your secret key stays in Clau, which opens and seals each message for Ona.</li>
   </ul>
 
   <p>Settings always shows your public key, as an npub and in hex, each with a Copy button. You'll need the <b>hex</b> form for the <code>pk=</code> field of your mail record in the next step.</p>
@@ -126,9 +126,11 @@
 
   <ol>
     <li><b>On chain</b>, with <a href="bobwallet.html">Bob Wallet</a> or <a href="https://namebase.io/wallet" target="_blank" rel="noopener noreferrer">Namebase's Wallet</a>: you keep full custody of your name.</li>
-    <li><b>At a registrar</b>, such as <a href="https://namebase.io" target="_blank" rel="noopener noreferrer">Namebase</a> or <a href="https://headlessdomains.com/" target="_blank" rel="noopener noreferrer">Headless Domains</a>: they hold your name and run its nameserver. Less custody, more convenience.</li>
     <li><b>On a delegated nameserver</b>, such as <a href="https://dns.yeil.app" target="_blank" rel="noopener noreferrer">Yeil DNS</a>: you keep full ownership of your name, but a third party delivers its DNS records.</li>
+    <li><b>At a registrar</b>, such as <a href="https://namebase.io" target="_blank" rel="noopener noreferrer">Namebase</a> or <a href="https://headlessdomains.com/" target="_blank" rel="noopener noreferrer">Headless Domains</a>: they hold your name and run its nameserver. Less custody, more convenience.</li>
   </ol>
+
+  <p>Once the record is published, it should start working within minutes on a nameserver or registrar, and within about 6 hours on chain. To check, open Ona's <strong>Settings</strong>: it shows your name, whether it's working, and a <b>Health check</b> that tests the whole path a message takes to reach you.</p>
 
   <h4 id="record-on-chain">On chain, with Bob Wallet or Namebase wallet</h4>
 
@@ -175,8 +177,7 @@
       <tr><td>TXT</td><td><code>_nostr.yourname.hns</code></td><td><code>v=nostr1;pk=ceacb60eafc8aa56d928ce89623198fbc81be1ad0106658d013c1d79d09e5e99;inbox=wss://nos.lol,wss://relay.snort.social;pic=https://blossom.primal.net/ab4f5576c37ecce3f6dc7cceb3331d3b87873cadb461696ec529c5bc8bb676e6.webp</code></td></tr>
     </tbody>
   </table>
-
-  <p>Once the record is published, it should start working within minutes on a nameserver or registrar, and within about 6 hours on chain. To check, open Ona's <strong>Settings</strong>: it shows your name, whether it's working, and a <b>Health check</b> that tests the whole path a message takes to reach you.</p></div>
+  </div>
 
   <div class="window">
     <div class="window-bar">🌊 Setting up Ona Mail TXT records</div>
