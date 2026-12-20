@@ -4,10 +4,10 @@
       <meta charset="UTF-8">
       <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="description" content="Nostr - A functional guide for Handshake users">
+      <meta name="description" content="Nostr - Use your Handshake name on Nostr with nostr.name and NIP-05">
       <meta name="lightning" content="lnurlp:galetaire@getalby.com"/>
       <meta property="og:site_name" content="Handshake functional guide"/>
-      <meta property="og:description" content="Nostr - A functional guide for Handshake users" />
+      <meta property="og:description" content="Nostr - Use your Handshake name on Nostr with nostr.name and NIP-05" />
       <meta property="og:image" content="https://raw.githubusercontent.com/galetaire/galetaireID/refs/heads/main/public/favicon.ico">
       <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
       <link href="https://fonts.googleapis.com/css?family=Questrial" rel="stylesheet" type="text/css">
@@ -23,15 +23,165 @@
 
 <div class="intro">
   <img src="images/nostr-mark.png" alt="Nostr">
-  <p><b>Nostr</b>: coming soon.</p>
+  <p><b>Nostr</b> is an open protocol for social media and messaging. Your account is a key pair: a public key (npub) that people follow, and a secret key (nsec) that signs your posts. Since an npub is hard to remember, Nostr lets you link it to a readable address with <b>NIP-05</b>. This guide shows two ways to use your <b>Handshake</b> name for that.</p>
 </div>
 
 <div class="guide">
-<h2>Nostr guide</h2>
+  <h2>How to use your Handshake name on Nostr</h2>
 
-<blockquote>
-  <p><b>Coming soon:</b> this guide is still in progress. Check back soon, or explore the other guides in the meantime.</p>
-</blockquote>
+  <blockquote>
+    <p><b>Note:</b> most Nostr apps can't resolve Handshake names yet. <a href="https://nostr.name/" target="_blank" rel="noopener noreferrer"><strong>nostr.name</strong></a> works in every app today, because it bridges your name to a regular domain. A NIP-05 on your Handshake domain itself is the self-sovereign option, but only people who resolve Handshake names will see it verified. You can set up both. Keep in mind that NIP-05 <i>identifies</i> you, it doesn't verify who you are.</p>
+  </blockquote>
+
+  <nav class="toc" aria-label="On this page">
+    <b>On this page</b>
+    <ul>
+      <li><a href="#what-you-need">0. What you need</a></li>
+      <li><a href="#nostr-name">1. Setting up nostr.name with your Handshake name</a>
+        <ul>
+          <li><a href="#nostr-name-record">Adding the TXT record</a></li>
+          <li><a href="#nostr-name-names">Choosing your name and adding more people</a></li>
+          <li><a href="#nostr-name-profile">Adding a picture, links and wallets</a></li>
+        </ul>
+      </li>
+      <li><a href="#nip05">2. NIP-05 on your Handshake domain</a>
+        <ul>
+          <li><a href="#nip05-file">The nostr.json file</a></li>
+          <li><a href="#nip05-castell">Serving it with Castell</a></li>
+          <li><a href="#nip05-record">The _nostr TXT record</a></li>
+        </ul>
+      </li>
+      <li><a href="#profile">3. Adding the address to your Nostr profile</a></li>
+    </ul>
+  </nav>
+
+  <h3 id="what-you-need">0. What you need</h3>
+
+  <ul>
+    <li>A Nostr account, in any app such as Primal, Damus or Amethyst. You'll need your public key, both as an <code>npub</code> and in hex (64 characters). Most apps show the npub in your profile, and you can convert it to hex with a tool such as <a href="https://nostrcheck.me/converter/" target="_blank" rel="noopener noreferrer">nostrcheck.me</a>.</li>
+    <li>A Handshake name whose records you can edit: on chain with <a href="bobwallet.html">Bob Wallet</a> or Namebase's wallet, at a registrar such as <a href="https://namebase.io" target="_blank" rel="noopener noreferrer">Namebase</a>, or on a nameserver such as <a href="yeil.html">Yeil DNS</a>.</li>
+    <li>For section 2 only: an https site on your Handshake name, such as one hosted with <a href="castell.html">Castell</a>.</li>
+  </ul>
+
+  <h3 id="nostr-name">1. Setting up nostr.name with your Handshake name</h3>
+
+  <p><a href="https://nostr.name/" target="_blank" rel="noopener noreferrer"><b>nostr.name</b></a> is an experimental, open-source bridge between Handshake and Nostr (<a href="https://github.com/H4ckB4s3/nostr-name" target="_blank" rel="noopener noreferrer">GitHub</a>). It reads a TXT record on your Handshake name and, from it, serves your name under the regular domain <code>nostr.name</code>. For a name <code>yourname</code> you get:</p>
+
+  <ul>
+    <li><code>https://yourname.nostr.name</code>: a page that opens your profile in your Nostr app, or shows your npub, links and wallets to copy.</li>
+    <li>A NIP-05 address, <code>yourname@yourname.nostr.name</code>, that any Nostr app can check, since it lives on a regular domain.</li>
+  </ul>
+
+  <h4 id="nostr-name-record">Adding the TXT record</h4>
+
+  <p>Add a TXT record at the name itself (<code>@</code>), with your npub as its value. The <code>nostr:</code> prefix is optional:</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>TXT</td><td><code>@</code></td><td><code>nostr:npub1…</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Off-chain records, on a registrar or a nameserver, work right away. On-chain records, added with Bob Wallet or Namebase's wallet, go live once the name tree is next updated, which takes up to about 6 hours. Don't mix the two: if your name uses a nameserver, its on-chain TXT records are ignored, so add the record at the nameserver.</p>
+
+  <p>Then open <code>https://yourname.nostr.name</code> to check it. For example: <a href="https://galetaire.nostr.name/" target="_blank" rel="noopener noreferrer">https://galetaire.nostr.name/</a>.</p>
+
+  <h4 id="nostr-name-names">Choosing your name and adding more people</h4>
+
+  <p>By default the address is <code>yourname@yourname.nostr.name</code>. To pick the part before the @, add a second TXT record:</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Name</th><th>Value</th><th>Address you get</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>TXT</td><td><code>@</code></td><td><code>nostrname:hello</code></td><td><code>hello@yourname.nostr.name</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>To give addresses to other people on the same name, number the pairs: <code>nostr1:npub…</code> with <code>nostrname1:ana</code>, <code>nostr2:npub…</code> with <code>nostrname2:bob</code>, and so on.</p>
+
+  <h4 id="nostr-name-profile">Adding a picture, links and wallets</h4>
+
+  <p>Your <code>yourname.nostr.name</code> page can also show a picture, social accounts and wallet addresses, each from its own TXT record at <code>@</code>, written as <code>prefix:value</code>. Some examples:</p>
+
+  <table>
+    <thead>
+      <tr><th>Value</th><th>Shows</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>pfp:https://…</code></td><td>Your picture</td></tr>
+      <tr><td><code>link:https://…</code></td><td>A link</td></tr>
+      <tr><td><code>x:username</code>, <code>gh:username</code></td><td>Your X and GitHub accounts</td></tr>
+      <tr><td><code>btc:bc1…</code>, <code>ln:you@wallet.com</code>, <code>hns:hs1…</code></td><td>Bitcoin, Lightning and Handshake addresses</td></tr>
+    </tbody>
+  </table>
+
+  <p>The full list of prefixes is in the <a href="https://github.com/H4ckB4s3/nostr-name" target="_blank" rel="noopener noreferrer">nostr.name README</a>.</p>
+
+  <h3 id="nip05">2. NIP-05 on your Handshake domain</h3>
+
+  <p>With your own https site, you can use an address on the Handshake name itself, such as <code>hello@yourname</code>, or just <code>yourname</code>. No third party is involved, but Nostr apps can only check it on devices that resolve Handshake names, with <a href="fingertip.html">Fingertip</a>, <a href="dit.html">Dit</a> or <a href="shakeportal.html">ShakePortal</a>.</p>
+
+  <h4 id="nip05-file">The nostr.json file</h4>
+
+  <p>To check <code>hello@yourname</code>, a Nostr app fetches <code>https://yourname/.well-known/nostr.json?name=hello</code> and compares the key in it with yours. The file lists each name with its public key in <b>hex</b>, not the npub. The name <code>_</code> is the bare address, shown as just <code>yourname</code>. The <code>relays</code> part is optional, and tells apps where to find your posts:</p>
+
+  <pre><code class="language-json">{
+  "names": {
+    "_": "7e6f9018d0ab431b75f2c6c123bfeccf5b0f98536037ce61a3cd0385a6bbbce5",
+    "hello": "7e6f9018d0ab431b75f2c6c123bfeccf5b0f98536037ce61a3cd0385a6bbbce5"
+  },
+  "relays": {
+    "7e6f9018d0ab431b75f2c6c123bfeccf5b0f98536037ce61a3cd0385a6bbbce5": ["wss://nos.lol", "wss://relay.primal.net"]
+  }
+}</code></pre>
+
+  <p>NIP-05 also asks that the file:</p>
+
+  <ul>
+    <li>is served over <b>https</b>, at exactly <code>/.well-known/nostr.json</code>;</li>
+    <li>has the header <code>Access-Control-Allow-Origin: *</code>, or web apps can't read it;</li>
+    <li>never redirects. Apps ignore redirects, so <code>yourname</code> must serve it directly, not <code>www.yourname</code>.</li>
+  </ul>
+
+  <h4 id="nip05-castell">Serving it with Castell</h4>
+
+  <p>If your site is hosted with <a href="castell.html">Castell</a> on your Umbrel, you don't need to write the file. Open your site in Castell, find the <b>Nostr identities</b> card, and paste the npub for each identity: the name itself or a name under it, such as <code>hello</code>. Castell then serves <code>nostr.json</code> with the right header, shows you the <code>_nostr</code> record to publish, and checks that both work.</p>
+
+  <p>On another https host, put the file at <code>.well-known/nostr.json</code> on your site, and make sure the host sends the header above.</p>
+
+  <h4 id="nip05-record">The _nostr TXT record</h4>
+
+  <p>Apps that read Handshake names can also check your identity from a DNSSEC-signed TXT record, without a web server. It's the same record <a href="ona.html">Ona</a> uses for mail, so one record covers both:</p>
+
+  <table>
+    <thead>
+      <tr><th>Type</th><th>Name</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>TXT</td><td><code>_nostr</code></td><td><code>v=nostr1;pk=&lt;your hex key&gt;;relays=wss://nos.lol</code></td></tr>
+      <tr><td>TXT</td><td><code>hello._nostr</code></td><td><code>v=nostr1;pk=&lt;your hex key&gt;;relays=wss://nos.lol</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>The first is for <code>yourname</code>, the second for <code>hello@yourname</code>. Keep the keys in the record and in <code>nostr.json</code> the same: if they differ, apps that read the record trust the record. The full format is in Castell's <a href="https://github.com/galetaire/castell/blob/main/NOSTR-RECORD.md" target="_blank" rel="noopener noreferrer">NOSTR-RECORD.md</a>.</p>
+
+  <h3 id="profile">3. Adding the address to your Nostr profile</h3>
+
+  <p>Whichever way you chose, the last step is the same. In your Nostr app, edit your profile and put the address in the field called <b>NIP-05</b>, <b>Nostr address</b> or <b>Verified address</b>, depending on the app:</p>
+
+  <ul>
+    <li><code>yourname@yourname.nostr.name</code> or <code>hello@yourname.nostr.name</code>, with nostr.name;</li>
+    <li><code>hello@yourname</code>, or <code>_@yourname</code> for the bare name, on your Handshake domain.</li>
+  </ul>
+
+  <p>Save it, and the app checks it against your key. Once it matches, the address shows next to your name, often with a check mark. If you later point the address to another key, apps stop showing it on your old profile: they follow keys, not names.</p>
+
+  <p>If you have questions or suggestions, you can contact me on the <a href="https://discord.gg/DpgpU6d5Fz" target="_blank" rel="noopener noreferrer"><b>Handshake DNS</b></a> Discord server (<b>@Galetaire</b>), or send me a Handshake email with <a href="ona.html">Ona</a> at <strong>hi@galetaire</strong>.</p>
 </div>
 
 <nav class="more-guides" aria-label="More guides">
