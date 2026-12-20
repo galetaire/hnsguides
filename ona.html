@@ -54,19 +54,25 @@
   <h3 id="what-you-need">0. What you need</h3>
 
   <ul>
-    <li>A device running Windows 10 or 11, Android 10 or newer, or an Umbrel.</li>
-    <li>The last GitHub release for <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><strong>Ona</strong></a>: the <code>.exe</code> for Windows or the <code>.apk</code> for Android.</li>
+    <li>A device running Windows 10 or 11, macOS 12 or newer, a 64-bit Linux desktop, Android 10 or newer, or an Umbrel.</li>
+    <li>The last GitHub release for <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><strong>Ona</strong></a>: the <code>.exe</code> for Windows, the <code>.dmg</code> for macOS, the <code>.AppImage</code> for Linux or the <code>.apk</code> for Android.</li>
     <li>A Handshake name whose records you can edit, to receive mail at <code>you@yourname</code>.</li>
     <li>A Nostr key pair. If you don't have one, Ona can create it for you.</li>
   </ul>
 
   <h3 id="installing">1. Installing Ona</h3>
 
-  <p>Linux, iOS and macOS versions are on the roadmap, but aren't available yet.</p>
+  <p>Ona runs on Windows, macOS, Linux, Android and Umbrel. An iOS version is on the roadmap, but isn't available yet.</p>
 
   <ul>
     <li>🤖 <b>Android</b>: download the last <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>.apk</code></a> file from the releases page and open it on your phone. Android will warn you that the app comes from an unknown source: you can let it scan the app and then go through the warnings. A <a href="https://zapstore.dev/apps/io.github.galetaire.ona" target="_blank" rel="noopener noreferrer">Zapstore</a> listing is available.</li>
     <li>🪟 <b>Windows</b>: download the installer (<a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>Ona-X.Y.Z-setup.exe</code></a>) or the program alone (<code>Ona-X.Y.Z-standalone.exe</code>). The app isn't code-signed yet, so Windows SmartScreen may show "Windows protected your PC". Before you run it, you can check the file against the <code>SHA256SUMS</code> published with each release, with <code>Get-FileHash .\Ona-X.Y.Z-setup.exe</code> in PowerShell. Once installed, Ona checks for updates itself and only trusts releases signed with its own key.</li>
+    <li>🍎 <b>macOS</b> (beta): download <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>Ona-X.Y.Z.dmg</code></a>, open it and drag Ona into <i>Applications</i>. It's one app for Apple Silicon and Intel Macs, on macOS 12 Monterey or newer. You can check the file against <code>SHA256SUMS</code> first, with <code>shasum -a 256 ~/Downloads/Ona-X.Y.Z.dmg</code> in Terminal. The app isn't signed with an Apple Developer ID yet, so the first time you open it, macOS says it can't check Ona for malware: click <i>Done</i>, go to <i>System Settings</i> → <i>Privacy &amp; Security</i>, scroll down to "Ona was blocked" and click <b>Open Anyway</b>. You only do this once. On macOS 14 or older, Control-click Ona in <i>Applications</i> and choose <i>Open</i> instead. Always open it from <i>Applications</i>, not from the disk image or Downloads, or it can't update itself.</li>
+    <li>🐧 <b>Linux</b>: download <a href="https://github.com/galetaire/ona/releases" target="_blank" rel="noopener noreferrer"><code>Ona-X.Y.Z-x86_64.AppImage</code></a> into a folder of your own, such as <code>~/Applications</code>, then check it, make it executable and open it:
+      <pre><code class="language-sh">sha256sum Ona-X.Y.Z-x86_64.AppImage
+chmod +x Ona-X.Y.Z-x86_64.AppImage
+./Ona-X.Y.Z-x86_64.AppImage</code></pre>
+      It needs a 64-bit desktop with GTK 4 and WebKitGTK 6.0, as Ubuntu 24.04, Debian 13, Fedora 40 and newer have, and FUSE 3 (<code>fuse3</code>) to open AppImages. For Ona's tray icon, plain GNOME needs the AppIndicator extension; KDE, Xfce, Cinnamon and Ubuntu's GNOME show it already.</li>
     <li>☂️ <b>Umbrel</b>: Ona is installed as a community app. Go to <i>App Store</i> → <i>Community App Stores</i> → <i>Manage</i>, paste <code>https://github.com/galetaire/ona</code> and install <i>Ona</i>. On Umbrel, Ona can also run your own inbox relay for enhanced privacy.</li>
   </ul>
 
