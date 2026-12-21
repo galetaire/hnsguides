@@ -124,7 +124,7 @@
 
   <h3 id="nip05">2. NIP-05 on your Handshake domain</h3>
 
-  <p>With your own https site, you can use an address on the Handshake name itself, such as <code>hello@yourname</code>, or just <code>yourname</code>. No third party is involved, but Nostr apps can only check it on devices that resolve Handshake names, with <a href="fingertip.html">Fingertip</a>, <a href="dit.html">Dit</a> or <a href="shakeportal.html">ShakePortal</a>.</p>
+  <p>With your own https site, you can use an address on the Handshake name itself, such as <code>hello@yourname</code>, or just <code>yourname</code>. No third party is involved, but Nostr apps can only check it on devices that resolve Handshake names, such as with <a href="fingertip.html">Fingertip</a>, <a href="dit.html">Dit</a> or <a href="shakeportal.html">ShakePortal</a>.</p>
 
   <h4 id="nip05-file">The nostr.json file</h4>
 
@@ -180,6 +180,18 @@
   </ul>
 
   <p>Save it, and the app checks it against your key. Once it matches, the address shows next to your name, often with a check mark. If you later point the address to another key, apps stop showing it on your old profile: they follow keys, not names.</p>
+
+  <div class="window">
+    <div class="window-bar">🦤 Setting up your Handshake name on Nostr</div>
+    <div class="collage">
+      <a class="collage-item wide" href="images/nostrname1.jpeg"><img src="images/nostrname1.jpeg" alt="ShakePortal home screen with the portal closed and the Open portal button" loading="lazy"><span class="collage-caption"><b>1</b> Open ShakePortal and tap <b>Open portal</b></span></a>
+      <a class="collage-item" href="images/nostrname2.jpeg"><img src="images/nostrname2.jpeg" alt="Android connection request asking to allow ShakePortal to set up a VPN" loading="lazy"><span class="collage-caption"><b>2</b> Allow ShakePortal to set up its VPN connection</span></a>
+      <a class="collage-item tall" href="images/nostr1.jpeg"><img src="images/nostr1.jpeg" alt="ShakePortal with the portal open and ShakePortal-CA.crt saved to Downloads" loading="lazy"><span class="collage-caption"><b>3</b> With the portal open, tap <b>Save CA certificate</b>. It's saved to Downloads</span></a>
+      <a class="collage-item" href="images/nostr2.jpeg"><img src="images/nostr2.jpeg" alt="Android Encryption and credentials settings" loading="lazy"><span class="collage-caption"><b>4</b> In your phone's settings, open <b>Encryption &amp; credentials</b> → <b>Install a certificate</b></span></a>
+      <a class="collage-item wide" href="images/nostr3.jpeg"><img src="images/nostr3.jpeg" alt="Android Install a certificate menu with the CA certificate option" loading="lazy"><span class="collage-caption"><b>5</b> Choose <b>CA certificate</b></span></a>
+      <a class="collage-item" href="images/nostr4.jpeg"><img src="images/nostr4.jpeg" alt="Android warning shown before installing a CA certificate" loading="lazy"><span class="collage-caption"><b>6</b> Android warns you about CA certificates. Tap <b>Install anyway</b></span></a>
+    </div>
+  </div>
 
   <p>If you have questions or suggestions, you can contact me on the <a href="https://discord.gg/DpgpU6d5Fz" target="_blank" rel="noopener noreferrer"><b>Handshake DNS</b></a> Discord server (<b>@Galetaire</b>), or send me a Handshake email with <a href="ona.html">Ona</a> at <strong>hi@galetaire</strong>.</p>
 </div>
