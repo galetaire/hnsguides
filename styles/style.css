@@ -199,6 +199,13 @@ hr {
   flex-shrink: 0;
 }
 
+/* The site logo is a page shape, so it is not cropped to a circle. */
+.intro .site-mark {
+  border-radius: 0;
+  object-fit: contain;
+  box-shadow: none;
+}
+
 .intro p {
   margin: 0;
 }
