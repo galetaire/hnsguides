@@ -4,10 +4,10 @@
       <meta charset="UTF-8">
       <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="description" content="Clau - A functional guide for Handshake users">
+      <meta name="description" content="Clau - Sign in with your Handshake name and a passkey">
       <meta name="lightning" content="lnurlp:galetaire@getalby.com"/>
       <meta property="og:site_name" content="Handshake guides"/>
-      <meta property="og:description" content="Clau - A functional guide for Handshake users" />
+      <meta property="og:description" content="Clau - Sign in with your Handshake name and a passkey" />
       <meta property="og:image" content="https://galetaire.github.io/hnsguides/logos/social-preview.png">
       <meta property="og:image:width" content="1200">
       <meta property="og:image:height" content="630">
@@ -30,15 +30,130 @@
 
 <div class="intro">
   <img src="images/clau-mark.png" alt="Clau">
-  <p><b>Clau</b>: coming soon.</p>
+  <p><b>Clau</b> is a self-hosted <b>Handshake</b> ID manager that runs on your <b>Umbrel</b>. It lets you sign in to websites with your Handshake name and a passkey, with no account, password or company in between.</p>
 </div>
 
 <div class="guide">
-<h2>Clau guide</h2>
+<h2>How to sign in with your Handshake name</h2>
 
 <blockquote>
-  <p><b>Coming soon:</b> this guide is still in progress. Check back soon, or explore the other guides in the meantime.</p>
+  <p><b>Note:</b> a <b>passkey</b> is a key that stays on your phone, computer or security key, or in the password manager that syncs it, and that you unlock with your fingerprint, face or PIN. Only its public half is published, in your name's DNS zone, so for sign-ins Clau doesn't store anything secret.</p>
 </blockquote>
+
+<nav class="toc" aria-label="On this page">
+  <b>On this page</b>
+  <ul>
+    <li><a href="#what-you-need">0. What you need</a></li>
+    <li><a href="#installing-clau">1. Installing Clau</a></li>
+    <li><a href="#set-up-devices">2. Set up devices</a></li>
+    <li><a href="#hns-login">3. hns-login v1</a></li>
+    <li><a href="#nostr-signer">4. Nostr signer</a></li>
+  </ul>
+</nav>
+
+<h3 id="what-you-need">0. What you need</h3>
+
+<ul>
+  <li>A computer running <a href="https://umbrel.com/umbrelos" target="_blank" rel="noopener noreferrer"><b>UmbrelOS</b></a>.</li>
+  <li>A Handshake name whose DNS zone you can edit, for example on <a href="yeil.html">Yeil DNS</a>. Handshake's on-chain records can't hold the records Clau needs.</li>
+  <li><a href="dit.html"><b>Dit</b></a> on the same Umbrel, which Clau uses to look up your records.</li>
+  <li><a href="castell.html"><b>Castell</b></a>, to publish Clau's sign-in pages over HTTPS.</li>
+  <li>A phone, computer or security key that supports passkeys.</li>
+</ul>
+
+<h3 id="installing-clau">1. Installing Clau</h3>
+
+<p>Clau installs like any other Umbrel community app: go to <strong>App Store</strong> → <strong>Community App Stores</strong> → <strong>Manage</strong>, paste <code>https://github.com/galetaire/clau</code> and install <strong>Clau</strong>.</p>
+
+<p>The first time you open it, choose a password of at least 12 characters and save it in your password manager, because <b>nobody can reset it</b>. Then go to <b>Settings</b> and enter your <b>sign-in address</b>, a name under yours such as <code>id.yourname</code>. Choose it carefully: every passkey and record is tied to it.</p>
+
+<div class="window">
+  <div class="window-bar">🔑 Clau screenshots on Umbrel</div>
+  <div class="collage">
+    <a class="collage-item wide" href="images/clau1.png"><img src="images/clau1.png" alt="Clau app page in the Umbrel community app store" loading="lazy"><span class="collage-caption"><b>1</b> Clau community app available on Umbrel</span></a>
+    <a class="collage-item" href="images/bobdns2.png"><img src="images/bobdns2.png" alt="Umbrel App Store menu with Community App Stores and Manage" loading="lazy"><span class="collage-caption"><b>2</b> Installing Clau as a community app</span></a>
+  </div>
+</div>
+
+<h3 id="set-up-devices">2. Set up devices</h3>
+
+<p>Passkeys only work on HTTPS pages that your browser trusts, so first publish the sign-in pages, and then create a passkey on your device.</p>
+
+<ol>
+  <li><b>Publish the sign-in pages.</b> In Castell, add the site <code>id.yourname</code>, point it at another app, <code>&lt;your Umbrel's LAN IP&gt;:4750</code>, and publish the A and TLSA records it gives you.</li>
+  <li><b>Trust DANE on each device.</b> Use <a href="dit.html#secure-sites">Dit's DANE proxy and certificate</a>, or <a href="fingertip.html">Fingertip</a> on a computer. <code>https://id.yourname</code> should load without a certificate warning.</li>
+  <li><b>Add your name.</b> In Clau, go to <b>Names &amp; passkeys</b>, add your name and publish the <code>_idmanager</code> TXT record it shows. This record tells sites where to send you.</li>
+  <li><b>Add a passkey.</b> On the device that will hold it, click <b>Add a passkey</b>, create it, and publish the <code>_auth</code> TXT record the page gives you.</li>
+  <li><b>Try it.</b> Click <b>Test a sign-in</b>. If everything is published, you'll see <b>It works</b>.</li>
+</ol>
+
+<p>These are the two kinds of TXT record you'll have in your name's zone. Clau gives you every value to copy:</p>
+
+<ul>
+  <li><code>_idmanager</code>, one per name: <code>v=0;url=https://id.yourname</code></li>
+  <li><code>&lt;prefix&gt;._auth</code>, one per passkey: <code>v=0;fingerprint=…;keyId=…;pubKey=…</code></li>
+</ul>
+
+<p>To use another device, repeat step 2 on it. If your passkey syncs to it, through Google Password Manager or iCloud Keychain for example, that's all you need. If not, add a second passkey from that device.</p>
+
+<h3 id="hns-login">3. hns-login v1</h3>
+
+<p><b>Login with Handshake</b> is the protocol that connects a site with your ID manager:</p>
+
+<ol>
+  <li>You enter your name on a site, which reads your <code>_idmanager</code> record and sends you to Clau.</li>
+  <li>Clau shows you which site is asking, and you approve with your passkey. Only continue if you just asked that site to sign you in.</li>
+  <li>The site checks the signature against the public key in your <code>_auth</code> record, and you're in.</li>
+</ol>
+
+<p>Clau supports the original version of the protocol, <a href="https://github.com/htools-org/handshake-login" target="_blank" rel="noopener noreferrer"><b>handshake-login</b></a> (version 0), and <a href="https://github.com/galetaire/clau/blob/main/PROTOCOL-V1.md" target="_blank" rel="noopener noreferrer"><b>version 1</b></a>, an experimental protocol that makes it safer. Both use the same records and passkeys, so you don't have to publish anything again.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Version 0</th>
+      <th>Version 1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>What your passkey signs</th>
+      <td>Only the site's challenge</td>
+      <td>The challenge, your name, the site's address and the time</td>
+    </tr>
+    <tr>
+      <th>If a malicious site gets your signature</th>
+      <td>It could use it to sign in to another site as you</td>
+      <td>It's useless on any other site, and expires after 5 minutes</td>
+    </tr>
+    <tr>
+      <th>Several passkeys for one name</th>
+      <td>The original library reads only one</td>
+      <td>All of them work</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>To try it from a real site, install <b>Handshake guestbook</b> from the same community store as Clau. It's a small guestbook that people sign with their Handshake name, and it shows each step of the last sign-in.</p>
+
+<p>If you have a Node site, you can add Login with Handshake to it with the <a href="https://www.npmjs.com/package/hns-login" target="_blank" rel="noopener noreferrer"><b>hns-login</b></a> package, which uses version 1 by default:</p>
+
+<pre><code>npm install hns-login</code></pre>
+
+<p>Your site also needs a Handshake resolver that validates DNSSEC, such as Dit. The <a href="https://github.com/galetaire/clau/tree/main/packages/hns-login" target="_blank" rel="noopener noreferrer">package's README</a> has a complete example.</p>
+
+<h3 id="nostr-signer">4. Nostr signer</h3>
+
+<p>Clau can also keep your <a href="nostr.html">Nostr</a> secret key (nsec) and sign for your Nostr apps, so you don't have to paste the key into each one. This is known as a remote signer, or "bunker" (<a href="https://github.com/nostr-protocol/nips/blob/master/46.md" target="_blank" rel="noopener noreferrer">NIP-46</a>). The key stays on your Umbrel, encrypted with your Clau password, and you approve each app with your passkey.</p>
+
+<ol>
+  <li><b>Add your key.</b> In Clau's <b>Nostr</b> page, generate a new key or import your nsec. Keep a copy of the nsec outside your Umbrel: if you forget the Clau password, nobody can recover it.</li>
+  <li><b>Add your name.</b> Choose which of your Handshake names show that key, and publish the <code>_nostr</code> TXT record Clau gives you. If you use Castell, you can add your npub in the site's <b>Nostr identities</b> card instead.</li>
+  <li><b>Connect an app.</b> Open <code>https://id.yourname/#/nostr</code> on a device with your passkey, click <b>Create a link</b>, approve it, and paste the <code>bunker://</code> link into the app. It works once, within 10 minutes. If the app gives you a <code>nostrconnect://</code> link, paste that one into the same page instead.</li>
+</ol>
+
+<p>Only connect apps you trust: an approved app can sign anything and read your encrypted messages until you remove it from the <b>Nostr</b> page. After your Umbrel restarts or Clau updates, log in to Clau once to unlock the key, or your apps won't be able to sign.</p>
 </div>
 
 <nav class="more-guides" aria-label="More guides">

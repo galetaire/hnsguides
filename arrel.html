@@ -4,10 +4,10 @@
       <meta charset="UTF-8">
       <script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="description" content="Arrel - A functional guide for Handshake users">
+      <meta name="description" content="Arrel - Be your own DNS host for your Handshake names">
       <meta name="lightning" content="lnurlp:galetaire@getalby.com"/>
       <meta property="og:site_name" content="Handshake guides"/>
-      <meta property="og:description" content="Arrel - A functional guide for Handshake users" />
+      <meta property="og:description" content="Arrel - Be your own DNS host for your Handshake names" />
       <meta property="og:image" content="https://galetaire.github.io/hnsguides/logos/social-preview.png">
       <meta property="og:image:width" content="1200">
       <meta property="og:image:height" content="630">
@@ -30,15 +30,165 @@
 
 <div class="intro">
   <img src="images/arrel-mark.png" alt="Arrel">
-  <p><b>Arrel</b>: coming soon.</p>
+  <p><b>Arrel</b> is a self-hosted nameserver for your <b>Handshake</b> names that runs on your <b>Umbrel</b>. It keeps your names' DNS records at home and signs them with a key that never leaves it, so nobody but you can publish a valid record for your names.</p>
 </div>
 
 <div class="guide">
-<h2>Arrel guide</h2>
+<h2>How to be your own DNS host for your Handshake names</h2>
 
 <blockquote>
-  <p><b>Coming soon:</b> this guide is still in progress. Check back soon, or explore the other guides in the meantime.</p>
+  <p><b>Note:</b> Arrel does the job of a DNS host such as <a href="yeil.html">Yeil DNS</a>. Your Umbrel signs the records, and a small VPS serves a copy of them to the internet. The VPS never gets the key, so it can't change your records. If your Umbrel goes offline, the copy stays valid for 7 to 14 days.</p>
 </blockquote>
+
+<nav class="toc" aria-label="On this page">
+  <b>On this page</b>
+  <ul>
+    <li><a href="#what-you-need">0. What you need</a></li>
+    <li><a href="#installing-arrel">1. Installing Arrel</a></li>
+    <li><a href="#adding-a-name">2. Adding a name</a></li>
+    <li><a href="#vps">3. Setting up the VPS</a></li>
+    <li><a href="#on-chain">4. Putting your name on chain</a></li>
+    <li><a href="#new-names">5. Every time you add a new name</a></li>
+  </ul>
+</nav>
+
+<h3 id="what-you-need">0. What you need</h3>
+
+<ul>
+  <li>A computer running <a href="https://umbrel.com/umbrelos" target="_blank" rel="noopener noreferrer"><b>UmbrelOS</b></a>.</li>
+  <li>A Handshake TLD in <a href="bobwallet.html"><b>Bob Wallet</b></a>, and a few HNS coins to update its records.</li>
+  <li>A <b>VPS</b> with a fixed public IPv4 address and Docker. The smallest plan is enough, and it can be the same one you use for <a href="castell.html#tunnel">Castell</a>.</li>
+  <li><a href="https://tailscale.com/" target="_blank" rel="noopener noreferrer"><b>Tailscale</b></a> on your Umbrel and on the VPS, so you don't have to open any port on your router.</li>
+  <li><a href="dit.html"><b>Dit</b></a> on the same Umbrel, which Arrel uses to check what's on chain.</li>
+</ul>
+
+<h3 id="installing-arrel">1. Installing Arrel</h3>
+
+<p>Arrel installs like any other Umbrel community app: go to <strong>App Store</strong> → <strong>Community App Stores</strong> → <strong>Manage</strong>, paste <code>https://github.com/galetaire/arrel</code> and install <strong>Arrel</strong>.</p>
+
+<div class="window">
+  <div class="window-bar">🌱 Arrel screenshots on Umbrel</div>
+  <div class="collage">
+    <a class="collage-item wide" href="images/arrel1.png"><img src="images/arrel1.png" alt="Arrel app page in the Umbrel community app store" loading="lazy"><span class="collage-caption"><b>1</b> Arrel community app available on Umbrel</span></a>
+    <a class="collage-item" href="images/bobdns2.png"><img src="images/bobdns2.png" alt="Umbrel App Store menu with Community App Stores and Manage" loading="lazy"><span class="collage-caption"><b>2</b> Installing Arrel as a community app</span></a>
+  </div>
+</div>
+
+<p>Then open <b>Connection</b> and choose how your names reach the internet:</p>
+
+<ul>
+  <li><b>Tailscale tunnel (recommended).</b> Nothing is opened on your router and your home IP stays private. Only the VPS is public, so your names depend on it. Enter the VPS's public IP and both Tailscale addresses (<code>100.x.y.z</code>).</li>
+  <li><b>Router port forward.</b> Your Umbrel and the VPS both answer the internet, which gives you two nameservers, but you need a fixed public IP at home and it will be visible on chain.</li>
+</ul>
+
+<p>The rest of this guide uses the Tailscale tunnel.</p>
+
+<h3 id="adding-a-name">2. Adding a name</h3>
+
+<ol>
+  <li><b>Create the zone.</b> Click <b>Add a name</b>, enter your TLD and click <b>Create zone and key</b>.</li>
+  <li><b>Add its records.</b> Enter them by hand, or use <b>Import from your DNS host</b> to copy the ones you already have. Then click <b>Compare with Arrel</b>: every line should say <b>Same</b>.</li>
+  <li><b>Back up the key.</b> Click <b>Download key backup</b> and keep the file offline. If you lose the key or uninstall Arrel, you'll need a new key and another update on chain. Anyone who has the file can sign records for your name.</li>
+</ol>
+
+<p>Arrel doesn't receive records from other apps, so when <a href="castell.html">Castell</a> or <a href="clau.html">Clau</a> give you a record to publish, copy it into Arrel by hand.</p>
+
+<h3 id="vps">3. Setting up the VPS</h3>
+
+<p>This is the longest part, but you only do it once. If you don't have a VPS yet, follow steps <a href="castell.html#tunnel-order">B1 to B4 of the Castell guide</a> to order it, secure it and connect it to Tailscale. Then check the ports, because a closed port is the easiest thing to miss:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Where</th>
+      <th>Port</th>
+      <th>Who uses it</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>VPS</td>
+      <td><b>53</b>, UDP and TCP</td>
+      <td>Anyone looking up your names</td>
+    </tr>
+    <tr>
+      <td>Umbrel, through Tailscale</td>
+      <td><b>5354</b>, UDP and TCP</td>
+      <td>The VPS, to copy your names</td>
+    </tr>
+    <tr>
+      <td>Router</td>
+      <td>None</td>
+      <td>Only a router port forward needs one: external port 53, UDP and TCP, to port 5354 on your Umbrel</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><b>Never open Dit's ports</b> (53 and 5300 on your Umbrel) to the internet. Dit is a resolver for your home only.</p>
+
+<p>Arrel prepares everything the VPS needs on its <b>Public server</b> page, with each step explained. In short (replace <code>VPS_IP</code> with your VPS's public address and <code>UMBREL_TS_IP</code> with your Umbrel's Tailscale one):</p>
+
+<ol>
+  <li><b>Open port 53 on the VPS</b>, in <code>ufw</code> and in your provider's firewall if it has one:
+<pre><code class="language-sh">ufw allow 53</code></pre>
+  </li>
+  <li><b>Check that port 53 is free.</b> If this command shows no program, go on. If it shows <code>systemd-resolve</code>, follow the step for it on the <b>Public server</b> page.
+<pre><code class="language-sh">ss -lupnt 'sport = :53'</code></pre>
+  </li>
+  <li><b>Allow it in Tailscale.</b> If you limited the VPS to port 8443 for Castell, add port 5354 to that same rule in <b>Access controls</b>:
+<pre><code class="language-json">{"action": "accept", "src": ["tag:vps"], "dst": ["UMBREL_TS_IP:8443", "UMBREL_TS_IP:5354"]}</code></pre>
+  </li>
+  <li><b>Install Docker</b> on the VPS, following <a href="https://docs.docker.com/engine/install/debian/" target="_blank" rel="noopener noreferrer">its guide for Debian</a>.</li>
+  <li><b>Copy the two files.</b> Download <code>docker-compose.yml</code> and <code>knot.conf</code> from the <b>Public server</b> page. Then, in PowerShell on your PC, from the folder where you saved them:
+<pre><code class="language-powershell">ssh root@VPS_IP "mkdir -p ~/arrel-ns2"
+scp docker-compose.yml knot.conf root@VPS_IP:arrel-ns2/</code></pre>
+  </li>
+  <li><b>Start it</b>, on the VPS. <code>knot.conf</code> holds a secret key, so the first command makes it private:
+<pre><code class="language-sh">cd ~/arrel-ns2
+chmod 600 knot.conf
+docker compose up -d</code></pre>
+  </li>
+</ol>
+
+<p>Finally, open your name in Arrel and click <b>Run checks</b>. The ones about the public server (ns2) should pass. The ones about the chain won't until you finish the next section.</p>
+
+<h3 id="on-chain">4. Putting your name on chain</h3>
+
+<p>Your name's page has an <b>On chain</b> card with the exact records to enter. In Bob Wallet, go to your name's <b>Manage</b> page, open <b>Records</b> and add:</p>
+
+<ul>
+  <li><b>1 GLUE4 record:</b> your nameserver, <code>ns2.yourname.</code>, and the VPS's public IP. It already works as an NS record, so you don't need to add one.</li>
+  <li><b>1 DS record:</b> the fingerprint of your key, which proves that the records come from you.</li>
+</ul>
+
+<p>Submit the update, wait for it to be confirmed, and run the checks again.</p>
+
+<p><b>If your name already works with another DNS host</b>, such as Yeil, don't delete everything at once or it could stop resolving for a while:</p>
+
+<ol>
+  <li>Run the checks first, so Arrel can find the old DS record on chain.</li>
+  <li>Make the <b>First update</b> that Arrel shows, which adds the new records and keeps the old DS.</li>
+  <li>Wait at least a day, then make a second update without the old DS. Keep your zone at the old host until then.</li>
+</ol>
+
+<h3 id="new-names">5. Every time you add a new name</h3>
+
+<blockquote>
+  <p><b>Remember:</b> the VPS only serves the names listed in its <code>knot.conf</code>. If you add a name in Arrel and don't update that file, the VPS won't answer for it.</p>
+</blockquote>
+
+<ol>
+  <li>Add the name in Arrel, with its records, and download its key backup.</li>
+  <li>Download <code>knot.conf</code> again from the <b>Public server</b> page. If your browser saves it with another name, such as <code>knot (1).conf</code>, rename it to <code>knot.conf</code>. Then copy it over the old one, from PowerShell on your PC:
+<pre><code class="language-powershell">scp knot.conf root@VPS_IP:arrel-ns2/</code></pre>
+  </li>
+  <li>Restart the server, on the VPS:
+<pre><code class="language-sh">cd ~/arrel-ns2 &amp;&amp; docker compose restart</code></pre>
+  </li>
+  <li>Add the name's GLUE4 and DS records in Bob Wallet, and run its checks.</li>
+</ol>
+
+<p>You only need this for new names. When you change the records of a name that's already there, Arrel sends the changes to the VPS by itself, normally within seconds.</p>
 </div>
 
 <nav class="more-guides" aria-label="More guides">
